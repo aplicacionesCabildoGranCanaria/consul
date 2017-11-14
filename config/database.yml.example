@@ -1,12 +1,10 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  #host: localhost
-  host: database #<--the name of the db in the docker-compose
+  host: localhost
   pool: 5
-  port: 5432
-  username: postgres
-  password: <%= ENV['POSTGRES_PASSWORD'] %>
+  username:
+  password:
 
 development: &development
   <<: *default
