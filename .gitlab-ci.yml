@@ -1,6 +1,11 @@
 include:
   - template: Jobs/Secret-Detection.gitlab-ci.yml
+  # - component: $CI_SERVER_FQDN/components/secret-detection/secret-detection@2.1.0
   - template: Jobs/SAST.gitlab-ci.yml
+  # - component: $CI_SERVER_FQDN/components/sast/sast@3.1.
+  - template: Jobs/Code-Quality.gitlab-ci.yml
+  # - component: $CI_SERVER_FQDN/components/code-quality-oss/codequality-os-scanners-integration/hadolint@1.1.5
+  # - component: $CI_SERVER_FQDN/components/code-quality-oss/codequality-os-scanners-integration/phpstan@1.1.5
 
 workflow:
   rules:
@@ -32,8 +37,7 @@ build:
       alias: docker
       variables:
         HEALTHCHECK_TCP_PORT: 2375
-      command:
-        - "--tls=false"
+      command:  ["--tls=false"]
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
   script:
@@ -48,101 +52,35 @@ build:
 
 test:
   stage: test
-
   image:
     name: $CI_REGISTRY_IMAGE:$BUILD_TAG
-    entrypoint: [""]
-
-  cache:
-    key: consul
-    paths:
-      - vendor/
-
+  #retry: 2
+  parallel: 5
   services:
-    - name: postgres:14-alpine
+    - name: postgres:14.19-trixie
       alias: postgres
-
+      variables:
+        POSTGRES_DB: consul_test
+        POSTGRES_USER: consul_test
+        POSTGRES_PASSWORD: consul_test
+  artifacts:
+    when: on_failure
+    paths:
+      - tmp/screenshots/
   variables:
     DB_HOST: postgres
-
-    PGUSER: postgres
-    PGPASSWORD: supersecretpassword_ci
-
-    POSTGRES_USER: postgres
-    POSTGRES_PASSWORD: supersecretpassword_ci
-
+    PGUSER: consul_test
+    PGPASSWORD: consul_test
     RAILS_ENV: test
     DISABLE_SPRING: "true"
     TEST_COVERAGE: 1
-
     SECRET_KEY_BASE: "un_secret_key_base_aleatorio_y_largo_para_evitar_problemas_de_escritura_en_gitlab_ci"
-
     RECAPTCHA_SITE_KEY: "test_recaptcha_site_key"
     RECAPTCHA_SECRET_KEY: "test_recaptcha_secret_key"
-
-  parallel: 5
-
-  retry: 2
-
-  before_script:
-    - ln -s /var/www/consul/node_modules ./node_modules || true
-
-    - |
-      for file in config/*.example; do
-        cp "$file" "${file/.example}"
-      done
-
-    - mkdir -p tmp/cache tmp/pids tmp/selenium tmp/capybara tmp/assets
-    - chmod -R 777 tmp/
-
-    - |
-      until pg_isready -h postgres -U postgres; do
-        sleep 1
-      done
-
-    - >
-      PGPASSWORD="$POSTGRES_PASSWORD"
-      psql
-      -h postgres
-      -U postgres
-      -c "CREATE DATABASE consul_test;"
-      || true
-
-    - |
-      PGPASSWORD="$POSTGRES_PASSWORD" psql \
-        -h postgres \
-        -U postgres \
-        -d consul_test \
-        -v ON_ERROR_STOP=1 \
-        -c "
-          CREATE SCHEMA IF NOT EXISTS shared_extensions;
-
-          CREATE EXTENSION IF NOT EXISTS unaccent
-            SCHEMA shared_extensions;
-
-          CREATE EXTENSION IF NOT EXISTS pg_trgm
-            SCHEMA shared_extensions;
-
-          GRANT USAGE
-            ON SCHEMA shared_extensions
-            TO public;
-        "
-
-    - bundle exec rails db:setup
-
-    - |
-      google-chrome-stable \
-        --headless=new \
-        --no-sandbox \
-        --disable-dev-shm-usage \
-        --disable-gpu \
-        --dump-dom \
-        data:, \
-        > /dev/null
-
   script:
-    - bundle exec rails assets:precompile
-
+    - for file in config/*.example; do cp "$file" "${file/.example}"; done
+    - bundle exec rake db:setup
+    - bundle exec rake assets:precompile > /dev/null 2>&1
     - |
       ruby <<'RUBY' > /tmp/spec_files
       specs = Dir["spec/**/*_spec.rb"].sort
@@ -166,22 +104,8 @@ test:
 
       puts buckets.fetch(current_node)
       RUBY
-
-    - |
-      if [ ! -s /tmp/spec_files ]; then
-        exit 0
-      fi
-
+    - if [ ! -s /tmp/spec_files ]; then exit 0; fi
     - xargs bundle exec rspec --format progress < /tmp/spec_files
-
-  artifacts:
-    when: on_failure
-    paths:
-      - tmp/capybara/
-      - tmp/selenium/
-      - tmp/assets/
-      - tmp/screenshots/
-      - spec/examples.txt
 
 deploy:
   stage: deploy
