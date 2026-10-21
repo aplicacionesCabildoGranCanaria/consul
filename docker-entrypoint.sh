@@ -36,10 +36,10 @@ if [ ! -f config/secrets.yml ]; then
   cp -p config/secrets.yml.example config/secrets.yml
 fi
 
-/usr/bin/sudo -EH -u consul bundle exec rake db:prepare assets:precompile consul:execute_release_tasks
+bundle exec rake db:prepare assets:precompile consul:execute_release_tasks
 
 ### END LAUDE MANAGED
 
 # Then exec the container's main process (what's set as CMD in the Dockerfile).
-/usr/bin/sudo -EH -u consul "$@"
-
+#/usr/bin/sudo -EH -u consul "$@"
+"$@"
