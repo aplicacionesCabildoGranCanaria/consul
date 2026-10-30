@@ -38,7 +38,7 @@ bundle exec rake db:prepare
 bundle exec rake assets:precompile
 bundle exec rake consul:execute_release_tasks
 
-chown -R consul:consul .
+chown -R consul:consul log tmp
 
 ### END LAUDE MANAGED
 
