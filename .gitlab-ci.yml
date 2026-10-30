@@ -75,6 +75,7 @@ test:
     RECAPTCHA_SITE_KEY: test_recaptcha_site_key
     RECAPTCHA_SECRET_KEY: test_recaptcha_secret_key
   script:
+    - apt-get update -qq && apt-get install -y chromium chromium-driver
     - xargs bundle exec rspec --format progress < $SPEC_FILES
 
 deploy:
