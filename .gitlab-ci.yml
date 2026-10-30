@@ -78,34 +78,7 @@ test:
     RECAPTCHA_SITE_KEY: "test_recaptcha_site_key"
     RECAPTCHA_SECRET_KEY: "test_recaptcha_secret_key"
   script:
-    - for file in config/*.example; do cp "$file" "${file/.example}"; done
-    - bundle exec rake db:setup
-    - bundle exec rake assets:precompile > /dev/null 2>&1
-    - |
-      ruby <<'RUBY' > /tmp/spec_files
-      specs = Dir["spec/**/*_spec.rb"].sort
-
-      system_specs, other_specs = specs.partition do |file|
-        file.start_with?("spec/system/")
-      end
-
-      total_nodes = ENV.fetch("CI_NODE_TOTAL").to_i
-      current_node = ENV.fetch("CI_NODE_INDEX").to_i - 1
-
-      buckets = Array.new(total_nodes) { [] }
-
-      system_specs.each_with_index do |file, index|
-        buckets[index % total_nodes] << file
-      end
-
-      other_specs.each_with_index do |file, index|
-        buckets[index % total_nodes] << file
-      end
-
-      puts buckets.fetch(current_node)
-      RUBY
-    - if [ ! -s /tmp/spec_files ]; then exit 0; fi
-    - xargs bundle exec rspec --format progress < /tmp/spec_files
+    - xargs bundle exec rspec --format progress < $SPEC_FILES
 
 deploy:
   stage: deploy
