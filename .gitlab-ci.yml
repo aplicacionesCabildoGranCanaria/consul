@@ -53,7 +53,7 @@ build:
 test:
   stage: test
   image: $CI_REGISTRY_IMAGE:$BUILD_TAG
-  parallel: 5
+  parallel: 4
   cache:
     key: consul
     paths:
@@ -65,9 +65,10 @@ test:
     paths:
       - tmp/screenshots/
   variables:
-    POSTGRES_HOST: postgres
-    POSTGRES_USER: consul_test
-    POSTGRES_PASSWORD: consul_test
+    DB_HOST: postgres
+    DBUSER: test
+    POSTGRES_USER: test
+    POSTGRES_PASSWORD: test
     RAILS_ENV: test
     SECRET_KEY_BASE: test_secret_key_base_test_secret_key_base
     TEST_COVERAGE: "1"
@@ -76,7 +77,7 @@ test:
     RECAPTCHA_SECRET_KEY: test_recaptcha_secret_key
   script:
     - apt-get update -qq && apt-get install -y chromium chromium-driver
-    - xargs bundle exec rspec --format progress < $SPEC_FILES
+    - bundle exec rake knapsack:rspec
 
 deploy:
   stage: deploy
@@ -96,3 +97,16 @@ deploy:
       when: manual
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: never
+
+update_knapsack_report:
+  stage: test
+  image: $CI_REGISTRY_IMAGE:$BUILD_TAG
+  script:
+    - KNAPSACK_GENERATE_REPORT=true bundle exec rspec spec
+    - git config user.name "GitLab CI Bot"
+    - git config user.email "ci-bot@example.com"
+    - git add knapsack_rspec_report.json
+    - git commit -m "chore: update knapsack_rspec_report.json" || exit 0
+    - git push https://oauth2:${CI_BOT_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git HEAD:${CI_DEFAULT_BRANCH}
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
