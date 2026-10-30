@@ -50,20 +50,11 @@ build:
     - docker push ${CI_REGISTRY_IMAGE}:${BUILD_TAG}
     - docker push ${CI_REGISTRY_IMAGE}:latest
 
-test:
+.test_template:
   stage: test
   image: $CI_REGISTRY_IMAGE:$BUILD_TAG
-  parallel: 4
-  cache:
-    key: consul
-    paths:
-      - vendor/
   services:
     - postgres:14.19
-  artifacts:
-    when: on_failure
-    paths:
-      - tmp/screenshots/
   variables:
     DB_HOST: postgres
     PGUSER: test
@@ -75,8 +66,28 @@ test:
     DISABLE_SPRING: "true"
     RECAPTCHA_SITE_KEY: test_recaptcha_site_key
     RECAPTCHA_SECRET_KEY: test_recaptcha_secret_key
+
+test:
+  extends: .test_template
+  parallel: 4
   script:
     - bundle exec rake knapsack:rspec
+  artifacts:
+    when: on_failure
+    paths:
+      - tmp/screenshots/
+
+update_knapsack_report:
+  extends: .test_template
+  script:
+    - KNAPSACK_GENERATE_REPORT=true bundle exec rspec spec
+    - git config user.name "GitLab CI Bot"
+    - git config user.email "ci-bot@example.com"
+    - git add knapsack_rspec_report.json
+    - 'git commit -m "chore: update knapsack_rspec_report.json" || exit 0'
+    - git push https://oauth2:${CI_BOT_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git HEAD:${CI_DEFAULT_BRANCH}
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
 
 deploy:
   stage: deploy
@@ -96,16 +107,3 @@ deploy:
       when: manual
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: never
-
-update_knapsack_report:
-  stage: test
-  image: $CI_REGISTRY_IMAGE:$BUILD_TAG
-  script:
-    - KNAPSACK_GENERATE_REPORT=true bundle exec rspec spec
-    - git config user.name "GitLab CI Bot"
-    - git config user.email "ci-bot@example.com"
-    - git add knapsack_rspec_report.json
-    - 'git commit -m "chore: update knapsack_rspec_report.json" || exit 0'
-    - git push https://oauth2:${CI_BOT_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git HEAD:${CI_DEFAULT_BRANCH}
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'

@@ -35,8 +35,10 @@ if [ ! -f config/secrets.yml ]; then
 fi
 
 bundle exec rake db:prepare
-bundle exec rake assets:precompile
-bundle exec rake consul:execute_release_tasks
+if [ "$RAILS_ENV" != "test" ]; then
+  bundle exec rake assets:precompile
+  bundle exec rake consul:execute_release_tasks
+fi
 
 chown -R consul:consul log tmp
 
