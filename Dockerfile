@@ -17,12 +17,8 @@ RUN apt-get update -qq \
     sudo \
     unzip
 
-### BEGIN LAUDE MANAGED
-
 # Install Chromium for E2E integration tests
-#RUN apt-get update -qq && apt-get install -y chromium chromium-driver
-
-### END LAUDE MANAGED
+RUN apt-get update -qq && apt-get install -y chromium chromium-driver
 
 # Files created inside the container repect the ownership
 RUN adduser --shell /bin/bash --disabled-password --gecos "" consul \
