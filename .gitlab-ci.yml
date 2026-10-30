@@ -52,31 +52,28 @@ build:
 
 test:
   stage: test
-  image:
-    name: $CI_REGISTRY_IMAGE:$BUILD_TAG
-  #retry: 2
+  image: $CI_REGISTRY_IMAGE:$BUILD_TAG
   parallel: 5
+  cache:
+    key: consul
+    paths:
+      - vendor/
   services:
-    - name: postgres:14.19-trixie
-      alias: postgres
-      variables:
-        POSTGRES_DB: consul_test
-        POSTGRES_USER: consul_test
-        POSTGRES_PASSWORD: consul_test
+    - postgres:14.19
   artifacts:
     when: on_failure
     paths:
       - tmp/screenshots/
   variables:
-    DB_HOST: postgres
-    PGUSER: consul_test
-    PGPASSWORD: consul_test
+    POSTGRES_HOST: postgres
+    POSTGRES_USER: consul_test
+    POSTGRES_PASSWORD: consul_test
     RAILS_ENV: test
-    DISABLE_SPRING: "true"
+    SECRET_KEY_BASE: test_secret_key_base_test_secret_key_base
     TEST_COVERAGE: 1
-    SECRET_KEY_BASE: "un_secret_key_base_aleatorio_y_largo_para_evitar_problemas_de_escritura_en_gitlab_ci"
-    RECAPTCHA_SITE_KEY: "test_recaptcha_site_key"
-    RECAPTCHA_SECRET_KEY: "test_recaptcha_secret_key"
+    DISABLE_SPRING: true
+    RECAPTCHA_SITE_KEY: test_recaptcha_site_key
+    RECAPTCHA_SECRET_KEY: test_recaptcha_secret_key
   script:
     - xargs bundle exec rspec --format progress < $SPEC_FILES
 
