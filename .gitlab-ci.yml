@@ -89,12 +89,12 @@ update_knapsack_report:
   script:
     - KNAPSACK_GENERATE_REPORT=true bundle exec rspec spec
     - git config user.name "GitLab CI Bot"
-    - git config user.email "ci-bot@example.com"
+    - git config user.email "ci-bot@***REMOVED***"
     - git add knapsack_rspec_report.json
     - 'git commit -m "chore: update knapsack_rspec_report.json" || exit 0'
     - git push https://oauth2:${CI_BOT_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git HEAD:${CI_DEFAULT_BRANCH}
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: $CI_PIPELINE_SOURCE == "schedule"
 
 deploy:
   stage: deploy
