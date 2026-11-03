@@ -55,6 +55,7 @@ build:
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
+    - when: on_success
 
 .test_template:
   stage: test
@@ -92,6 +93,7 @@ test:
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
+    - when: on_success
 
 update_knapsack_report:
   extends: .test_template
@@ -118,6 +120,10 @@ deploy:
     - git commit -am "deploy:${BUILD_TAG}"
     - git push
   rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
     - if: $CI_COMMIT_BRANCH == "develop"
     - if: $CI_COMMIT_BRANCH == "main"
       when: manual
