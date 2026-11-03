@@ -1,8 +1,6 @@
 #!/bin/sh -x
 
-# https://github.com/consuldemocracy/consuldemocracy/blob/2.5.1/docker-entrypoint.sh
-
-### BEGIN LAUDE COMMENTED
+### BEGIN LAUDE MANAGED
 
 # USER_UID=$(stat -c %u /var/www/consul/Gemfile)
 # USER_GID=$(stat -c %g /var/www/consul/Gemfile)
@@ -17,7 +15,7 @@
 # chown -R -h "$USER_UID" "$BUNDLE_PATH"
 # chgrp -R -h "$USER_GID" "$BUNDLE_PATH"
 
-### END LAUDE COMMENTED
+### END LAUDE MANAGED
 
 # Remove a potentially pre-existing server.pid for Rails.
 set -e
@@ -36,10 +34,15 @@ if [ ! -f config/secrets.yml ]; then
   cp -p config/secrets.yml.example config/secrets.yml
 fi
 
-bundle exec rake db:prepare assets:precompile consul:execute_release_tasks
+bundle exec rake db:prepare
+if [ "$RAILS_ENV" != "test" ]; then
+  bundle exec rake assets:precompile
+  bundle exec rake consul:execute_release_tasks
+fi
+
+chown -R consul:consul log tmp
 
 ### END LAUDE MANAGED
 
 # Then exec the container's main process (what's set as CMD in the Dockerfile).
-#/usr/bin/sudo -EH -u consul "$@"
-"$@"
+/usr/bin/sudo -EH -u consul "$@"

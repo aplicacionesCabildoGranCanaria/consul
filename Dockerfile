@@ -17,20 +17,20 @@ RUN apt-get update -qq \
     sudo \
     unzip
 
+### BEGIN LAUDE MANAGED
+
 # Install Chromium for E2E integration tests
-RUN apt-get update -qq && apt-get install -y chromium chromium-driver
+#RUN apt-get update -qq && apt-get install -y chromium chromium-driver
 
-### BEGIN LAUDE COMMENTED
+### END LAUDE MANAGED
 
-# # Files created inside the container repect the ownership
-# RUN adduser --shell /bin/bash --disabled-password --gecos "" consul \
-#  && adduser consul sudo \
-#  && echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
-#
-# RUN echo 'Defaults secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/bundle/bin:/usr/local/node/bin"' > /etc/sudoers.d/secure_path
-# RUN chmod 0440 /etc/sudoers.d/secure_path
+# Files created inside the container repect the ownership
+RUN adduser --shell /bin/bash --disabled-password --gecos "" consul \
+ && adduser consul sudo \
+ && echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 
-### END LAUDE COMMENTED
+RUN echo 'Defaults secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/bundle/bin:/usr/local/node/bin"' > /etc/sudoers.d/secure_path
+RUN chmod 0440 /etc/sudoers.d/secure_path
 
 # Define where our application will live inside the image
 ENV RAILS_ROOT=/var/www/consul

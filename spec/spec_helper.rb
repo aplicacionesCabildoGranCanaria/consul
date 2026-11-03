@@ -1,7 +1,7 @@
 require "factory_bot_rails"
 require "email_spec"
 require "devise"
-require "knapsack_pro"
+require "knapsack" # LAUDE MANAGED
 
 Dir["./spec/factory_bot/**/*.rb"].sort.each { |f| require f }
 Dir["./spec/models/concerns/*.rb"].each { |f| require f }
@@ -235,4 +235,4 @@ RSpec.configure do |config|
 end
 
 # Parallel build helper configuration for CI
-KnapsackPro::Adapters::RSpecAdapter.bind
+Knapsack::Adapters::RSpecAdapter.bind # LAUDE MANAGED

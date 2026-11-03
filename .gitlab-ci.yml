@@ -9,13 +9,16 @@ include:
 
 workflow:
   rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      variables:
+        BUILD_TAG: $CI_COMMIT_SHORT_SHA
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       variables:
         BUILD_TAG: $CI_COMMIT_SHORT_SHA
     - if: $CI_COMMIT_BRANCH == "develop"
       variables:
         BUILD_TAG: $CI_COMMIT_SHORT_SHA
-    - if: $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_TAG && $CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+$/
+    - if: $CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+$/
       variables:
         BUILD_TAG: $CI_COMMIT_TAG
 
@@ -49,63 +52,58 @@ build:
       --tag ${CI_REGISTRY_IMAGE}:latest
     - docker push ${CI_REGISTRY_IMAGE}:${BUILD_TAG}
     - docker push ${CI_REGISTRY_IMAGE}:latest
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
 
-test:
+.test_template:
   stage: test
   image:
     name: $CI_REGISTRY_IMAGE:$BUILD_TAG
-  #retry: 2
-  parallel: 5
+    entrypoint: [""]
   services:
-    - name: postgres:14.19-trixie
-      alias: postgres
-      variables:
-        POSTGRES_DB: consul_test
-        POSTGRES_USER: consul_test
-        POSTGRES_PASSWORD: consul_test
+    - postgres:14.19
+  variables:
+    DB_HOST: postgres
+    PGUSER: test
+    POSTGRES_USER: test
+    POSTGRES_PASSWORD: test
+    RAILS_ENV: test
+    SECRET_KEY_BASE: test_secret_key_base_test_secret_key_base
+    TEST_COVERAGE: "1"
+    DISABLE_SPRING: "true"
+    RECAPTCHA_SITE_KEY: test_recaptcha_site_key
+    RECAPTCHA_SECRET_KEY: test_recaptcha_secret_key
+  before_script:
+    - apt-get update -qq && apt-get install -y chromium chromium-driver
+    - cp -p config/database.yml.example config/database.yml
+    - cp -p config/secrets.yml.example config/secrets.yml
+    - bundle exec rake db:prepare
+
+test:
+  extends: .test_template
+  parallel: 4
+  script:
+    - bundle exec rake knapsack:rspec
   artifacts:
     when: on_failure
     paths:
       - tmp/screenshots/
-  variables:
-    DB_HOST: postgres
-    PGUSER: consul_test
-    PGPASSWORD: consul_test
-    RAILS_ENV: test
-    DISABLE_SPRING: "true"
-    TEST_COVERAGE: 1
-    SECRET_KEY_BASE: "un_secret_key_base_aleatorio_y_largo_para_evitar_problemas_de_escritura_en_gitlab_ci"
-    RECAPTCHA_SITE_KEY: "test_recaptcha_site_key"
-    RECAPTCHA_SECRET_KEY: "test_recaptcha_secret_key"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+
+update_knapsack_report:
+  extends: .test_template
   script:
-    - for file in config/*.example; do cp "$file" "${file/.example}"; done
-    - bundle exec rake db:setup
-    - bundle exec rake assets:precompile > /dev/null 2>&1
-    - |
-      ruby <<'RUBY' > /tmp/spec_files
-      specs = Dir["spec/**/*_spec.rb"].sort
-
-      system_specs, other_specs = specs.partition do |file|
-        file.start_with?("spec/system/")
-      end
-
-      total_nodes = ENV.fetch("CI_NODE_TOTAL").to_i
-      current_node = ENV.fetch("CI_NODE_INDEX").to_i - 1
-
-      buckets = Array.new(total_nodes) { [] }
-
-      system_specs.each_with_index do |file, index|
-        buckets[index % total_nodes] << file
-      end
-
-      other_specs.each_with_index do |file, index|
-        buckets[index % total_nodes] << file
-      end
-
-      puts buckets.fetch(current_node)
-      RUBY
-    - if [ ! -s /tmp/spec_files ]; then exit 0; fi
-    - xargs bundle exec rspec --format progress < /tmp/spec_files
+    - KNAPSACK_GENERATE_REPORT=true bundle exec rspec spec
+    - git config user.name "GitLab CI Bot"
+    - git config user.email "ci-bot@***REMOVED***"
+    - git add knapsack_rspec_report.json
+    - 'git commit -m "chore: update knapsack_rspec_report.json" || exit 0'
+    - git push https://oauth2:${CI_BOT_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git HEAD:${CI_DEFAULT_BRANCH}
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
 
 deploy:
   stage: deploy
@@ -123,5 +121,3 @@ deploy:
     - if: $CI_COMMIT_BRANCH == "develop"
     - if: $CI_COMMIT_BRANCH == "main"
       when: manual
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: never
