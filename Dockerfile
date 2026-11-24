@@ -1,5 +1,5 @@
 # https://github.com/consuldemocracy/consuldemocracy/blob/2.5.1/Dockerfile
-FROM ruby:3.3.11-trixie
+FROM ruby:3.3.14-trixie
 
 ENV DEBIAN_FRONTEND=noninteractive
 
