@@ -1,5 +1,4 @@
 
-
 <% provide :title do %><%= t("devise_views.users.registrations.new.title") %><% end %>
 <h2><%= t("devise_views.users.registrations.new.title") %></h2>
 
@@ -18,31 +17,60 @@
 
       <%= f.hidden_field :locale, value: I18n.locale %>
 
-      <%= f.text_field :username,  autofocus: true, maxlength: User.username_max_length,
-                                   placeholder: t("devise_views.users.registrations.new.username_label"),
-                                   hint: t("devise_views.users.registrations.new.username_note") %>
+      <% username_error = resource.errors[:username].present? %>
+      <%= f.text_field :username, autofocus: true, maxlength: User.username_max_length,
+                                  placeholder: t("devise_views.users.registrations.new.username_label"),
+                                  "aria-invalid": username_error,
+                                  "aria-describedby": ["username-help", ("username-error" if username_error)].compact.join(" ") %>
+      <p id="username-help" class="help-text"><%= t("devise_views.users.registrations.new.username_note") %></p>
+      <% if username_error %>
+        <p id="username-error" class="form-error is-visible"><%= resource.errors.full_messages_for(:username).to_sentence %></p>
+      <% end %>
 
       <%= f.invisible_captcha :address %>
 
-      <%= f.email_field :email, placeholder: t("devise_views.users.registrations.new.email_label") %>
+      <% email_error = resource.errors[:email].present? %>
+      <%= f.email_field :email, placeholder: t("devise_views.users.registrations.new.email_label"),
+                                 "aria-invalid": email_error,
+                                 "aria-describedby": ("email-error" if email_error) %>
+      <% if email_error %>
+        <p id="email-error" class="form-error is-visible"><%= resource.errors.full_messages_for(:email).to_sentence %></p>
+      <% end %>
 
+      <% password_error = resource.errors[:password].present? %>
       <%= f.password_field :password, autocomplete: "off",
-                           placeholder: t("devise_views.users.registrations.new.password_label") %>
+                                     placeholder: t("devise_views.users.registrations.new.password_label"),
+                                     "aria-invalid": password_error,
+                                     "aria-describedby": ("password-error" if password_error) %>
+      <% if password_error %>
+        <p id="password-error" class="form-error is-visible"><%= resource.errors.full_messages_for(:password).to_sentence %></p>
+      <% end %>
 
+      <% confirmation_error = resource.errors[:password_confirmation].present? %>
       <%= f.password_field :password_confirmation, autocomplete: "off",
-                           label: t("devise_views.users.registrations.new.password_confirmation_label"),
-                           placeholder: t("devise_views.users.registrations.new.password_confirmation_label") %>
+                                                  label: t("devise_views.users.registrations.new.password_confirmation_label"),
+                                                  placeholder: t("devise_views.users.registrations.new.password_confirmation_label"),
+                                                  "aria-invalid": confirmation_error,
+                                                  "aria-describedby": ("password-confirmation-error" if confirmation_error) %>
+      <% if confirmation_error %>
+        <p id="password-confirmation-error" class="form-error is-visible"><%= resource.errors.full_messages_for(:password_confirmation).to_sentence %></p>
+      <% end %>
 
       <%= content_for :recaptcha_js do %>
         <%= include_recaptcha_js %>
       <% end %>
+
+      <% terms_error = resource.errors[:terms_of_service].present? %>
       <%= f.check_box :terms_of_service,
         title: t("devise_views.users.registrations.new.terms_title"),
         label: t("devise_views.users.registrations.new.terms",
                  terms: link_to(t("devise_views.users.registrations.new.terms_link"), "/conditions",
-                                title: t("shared.target_blank"),
-                                target: "_blank")
-                ) %>
+                                title: t("shared.target_blank"), target: "_blank")),
+        "aria-invalid": terms_error,
+        "aria-describedby": ("terms-error" if terms_error) %>
+      <% if terms_error %>
+        <p id="terms-error" class="form-error is-visible"><%= resource.errors.full_messages_for(:terms_of_service).to_sentence %></p>
+      <% end %>
 
       <div class="small-12 medium-6 small-centered">
         <%= f.submit t("devise_views.users.registrations.new.submit"), class: "button expanded" %>

@@ -1,3 +1,4 @@
+
 <% provide :title, t("proposals.index.title") %>
 
 <% content_for :header_addon do %>
@@ -77,15 +78,18 @@
 
       <% unless @search_terms || @advanced_search_terms || @tag_filter %>
         <div id="section_help" class="margin" data-magellan-target="section_help">
-          <p class="lead">
-            <strong><%= t("proposals.index.section_footer.title") %></strong>
-          </p>
+          <h2 class="lead">
+            <%= t("proposals.index.section_footer.title") %>
+          </h2>
+
           <p><%= t("proposals.index.section_footer.description") %></p>
           <p><%= t("proposals.index.section_footer.help_text_1") %></p>
+
           <p>
             <%= t("proposals.index.section_footer.help_text_2",
                   org: link_to(setting["org_name"], new_user_registration_path)).html_safe %>
           </p>
+
           <p>
             <%= t("proposals.index.section_footer.help_text_3",
                   signin: link_to(t("votes.signin"), new_user_session_path),
@@ -98,16 +102,22 @@
   </div>
 
   <div class="small-12 medium-3 column">
-    <aside class="margin-bottom">
+    <aside class="margin-bottom" aria-label="Filtros y categorías">
+
       <%= link_to new_proposal_path,
                   class: "show-for-large",
                   onclick: "ga('send', 'event','Enlaces','Click','enlace_desde_resumen_participacion', 1);" do %>
-        <%= image_tag "create_proposal.png" %>
+        <%= image_tag "create_proposal.png", alt: "Crear una iniciativa" %>
       <% end %>
 
       <div class="sidebar-divider"></div>
-      <h2 class="sidebar-title"><%= t("proposals.index.selected_proposals") %></h2>
+
+      <h2 class="sidebar-title">
+        <%= t("proposals.index.selected_proposals") %>
+      </h2>
+
       <br>
+
       <p class="small">
         <%= link_to t("proposals.index.selected_proposals_link"), proposals_path(selected: "all") %>
       </p>
@@ -125,6 +135,7 @@
 
       <%= render "retired" %>
       <%= render "proposals_lists" %>
+
     </aside>
   </div>
 </div>
