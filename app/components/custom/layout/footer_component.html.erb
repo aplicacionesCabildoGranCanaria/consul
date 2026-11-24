@@ -1,9 +1,9 @@
 <footer class="footer-center">
   <div class="row">
     <div class="small-12 large-4 column">
-      <h1 class="logo">
+      <div class="logo">
         <%= link_to t("layouts.header.open_gov"), root_path %>
-      </h1>
+      </div>
 
       <p class="info">
         <%= t("layouts.footer.description",
@@ -99,7 +99,8 @@
     </div>
     <div class="footer-logo column">
       <div class="small-12 medium-4 column">
-            <%= image_tag('efdcan_negro_l.png') %>
+            <%= image_tag('efdcan_negro_l.png', 
+            alt: "Fondo de Desarrollo de Canarias (FDCAN)") %>
       </div>
     </div>
   </div>

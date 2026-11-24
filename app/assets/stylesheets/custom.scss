@@ -43,6 +43,63 @@ body > .wrapper {
   }
 }
 
+// Tamaño mínimo de los enlaces del menú
+.wrapper > header .subnavigation nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 8px;
+}
+
+// Enlaces del pie
+.footer .subfooter .menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+// Evitar deformación de logos
+.wrapper > header img.logo {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.public-content p a:not(.button),
+.public-content li a:not(.button) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+button.tutorial-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+}
+
 .wrapper > header {
   border: none;
   background: $header-color;
@@ -235,15 +292,15 @@ body > .wrapper {
         text-decoration: none;
       }
       li a.proposals.active, li a.proposals:hover{
-        h1 { color: $proposals;}
+        span { color: $proposals;}
         border-bottom: none;
       }
       li a.debates.active, li.debates:hover{
-        h1 { color: $debates;}
+        span { color: $debates;}
         border-bottom: none;
       }
       li a.index.active, li.index:hover{
-        h1 { color: $city_council_debates;}
+        span { color: $city_council_debates;}
         border-bottom: none;
 
       }
@@ -294,6 +351,149 @@ body > .wrapper {
 .home-page .background-header{
     margin-left: auto;
     margin-right: auto;
+}
+
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .wrapper > header .subnavigation nav.principal-menu > ul {
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  .wrapper > header .subnavigation nav.principal-menu > ul > li {
+    width: auto;
+    flex: 1 0 25%;
+  }
+
+  .wrapper > header .top-bar-right img.logo {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+}
+
+.facebook-videos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  width: 100%;
+  max-width: 900px;
+  margin-left: auto;
+}
+
+.facebook-video {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+}
+
+.facebook-video-trigger,
+.facebook-video-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.facebook-video-trigger {
+  overflow: hidden;
+  cursor: pointer;
+  background: #000;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #004a83;
+    outline-offset: 3px;
+  }
+}
+
+.facebook-video-trigger__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.8);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    display: block;
+    width: 0;
+    height: 0;
+    margin-left: 4px;
+    border-top: 11px solid transparent;
+    border-bottom: 11px solid transparent;
+    border-left: 18px solid white;
+  }
+}
+
+.facebook-video-frame {
+  background: #000;
+}
+
+main p a:not(.button),
+main .public-content li a:not(.button),
+.auth-page p a:not(.button),
+.footer-center .info a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.figure-card {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 35%,
+      rgba(0, 0, 0, 0.85) 100%
+    );
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  figcaption {
+    z-index: 3;
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    h3 {
+      position: relative;
+      z-index: 1;
+      display: inline-block;
+      margin: 0;
+      padding: 8px 8px;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: #fff !important;
+    }
+  }
+}
+
+@media (max-width: 639px) {
+  .facebook-videos {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media only screen and (min-width: 640px) {

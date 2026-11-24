@@ -13,7 +13,7 @@
 
 <%= render "shared/header", header: @header %>
 
-
+<div>
   <%= render "feeds" %>
 
   <div class="row">
@@ -54,15 +54,28 @@
         <h3><%= t("welcome.do.title") %></h3>
       </div>
       <div class="small-12 medium-2 column">
-        <div data-toggle="modal-video" style="cursor:pointer;" class="">
-          <%= image_tag("icon_home_tutorial.png", size: "168x168", alt: t("welcome.tutorial.title"), title: t("welcome.tutorial.title")) %>
-          <h3><%= t("welcome.tutorial.title") %></h3>
-        </div>
+        <button
+          type="button"
+          class="tutorial-trigger"
+          data-toggle="modal-video"
+          aria-haspopup="dialog"
+          aria-controls="modal-video">
+          
+          <%= image_tag(
+            "icon_home_tutorial.png",
+            size: "168x168",
+            alt: ""
+          ) %>
+
+          <span class="tutorial-trigger__title">
+            <%= t("welcome.tutorial.title") %>
+          </span>
+        </button>
 
         <div class="reveal" id="modal-video" data-reveal data-reset-on-close="true">
           <span>Tutorial Participación Ciudadana.</span>
           <p>
-            <iframe class="tutorial" title="Tutorial Participación Ciudadana" src="https://www.youtube.com/embed/7oWzZ6i1AEA?rel=0&showinfo=0&controls=1" width="560" height="315" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowTransparency="true" allowFullScreen="true"></iframe>
+            <iframe class="tutorial" title="Tutorial Participación Ciudadana" data-src="https://www.youtube.com/embed/7oWzZ6i1AEA?rel=0&showinfo=0&controls=1" width="560" height="315" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowTransparency="true" allowFullScreen="true"></iframe>
 
           </p>
           <button class="close-button" data-close aria-label="Close modal" type="button">
@@ -80,7 +93,7 @@
                 recommended_debates: @recommended_debates,
                 recommended_proposals: @recommended_proposals %>
   <% end %>
-
+</div>
 
 <div class="row margin welcome">
   <div class="small-12 medium-3 column">
@@ -89,17 +102,37 @@
     <p><%= t("welcome.speak.description") %></p>
   </div>
 
-  <div class="small-12 medium-9 text-right column">
-    <div class="small-12 medium-6 large-6 column">
-      <div class="videoWrapper">
-        <iframe title="Video1" src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2FParticipaGC%2Fvideos%2F484678355220298%2F&show_text=0&width=560" width="560" height="315" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowTransparency="true" allowFullScreen="true"></iframe>
-      </div>
-    </div>
+  
+  
+  <div class="small-12 medium-9 column">
+    <div class="facebook-videos">
 
-    <div class="small-12 medium-6 large-6 column">
-      <div class="videoWrapper">
-        <iframe title="Video Participación Ciudadana" src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2FParticipaGC%2Fvideos%2F470655046622629%2F&show_text=0&width=560" width="560" height="315" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowTransparency="true" allowFullScreen="true"></iframe>
+      <div class="facebook-video">
+        <%= button_tag type: "button", class: "facebook-video-trigger",
+            "aria-label": "Reproducir primer vídeo de Participa Gran Canaria",
+            data: {
+              src: "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2FParticipaGC%2Fvideos%2F484678355220298%2F&show_text=0&width=560",
+              title: "Primer vídeo de Participa Gran Canaria"
+            } do %>
+          <%= image_tag "miniatura_video_1.png", alt: "", loading: "lazy" %>
+          <span class="facebook-video-trigger__play" aria-hidden="true"></span>
+        <% end %>
       </div>
+
+      <div class="facebook-video">
+        <%= button_tag type: "button", class: "facebook-video-trigger",
+            "aria-label": "Reproducir segundo vídeo de Participa Gran Canaria",
+            data: {
+              src: "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2FParticipaGC%2Fvideos%2F470655046622629%2F&show_text=0&width=560",
+              title: "Segundo vídeo de Participa Gran Canaria"
+            } do %>
+          <%= image_tag "miniatura_video_2.png", alt: "", loading: "lazy" %>
+          <span class="facebook-video-trigger__play" aria-hidden="true"></span>
+        <% end %>
+      </div>
+
     </div>
   </div>
+
+
 </div>

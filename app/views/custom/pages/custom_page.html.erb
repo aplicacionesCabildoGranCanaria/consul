@@ -1,3 +1,4 @@
+
 <%= content_for :body_class, "custom-page" %>
 <% provide :title do %><%= @custom_page.title %><% end %>
 
@@ -5,12 +6,18 @@
 
   <div class="small-12 medium-9 column">
     <h1><%= @custom_page.title %></h1>
+
     <% if @custom_page.subtitle.present? %>
       <h2><%= @custom_page.subtitle %></h2>
     <% end %>
 
-     <% if @custom_page.slug == 'participaods' %>
-      <iframe width="854" height="480" src="https://www.youtube.com/embed/lAE0dDNVLI4" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <% if @custom_page.slug == 'participaods' %>
+      <iframe width="854" height="480"
+              src="https://www.youtube.com/embed/lAE0dDNVLI4"
+              title="Vídeo sobre los Objetivos de Desarrollo Sostenible"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
     <% end %>
 
     <%= auto_link_already_sanitized_html AdminWYSIWYGSanitizer.new.sanitize(@custom_page.content) %>
@@ -22,9 +29,58 @@
     </div>
   <% end %>
 
-   <% if @custom_page.slug == 'mapa' %>
-      <iframe src="https://www.google.com/maps/d/embed?mid=19FYBTqmQN8z7LBEc6Hx92nveKghwlpsH" width="100%" height="480"></iframe>
-   <% end %>
+  <% if @custom_page.slug == 'mapa' %>
+    <div class="small-12 column">
+
+      <% ayuntamientos_mapa = [
+        ["Ayuntamiento de Gáldar", "https://www.galdar.es/participacion-ciudadana-juventud-barrios-playas-y-asociaciones-de-vecinos/#ert_pane1-0"],
+        ["Ayuntamiento de Santa María de Guía", "http://www.guiaparticipa.es/"],
+        ["Ayuntamiento de Agaete", "http://aytoagaete.es/noticias-listado/participacion-ciudadana"],
+        ["Ayuntamiento de la Villa de Moya", "https://www.villademoya.es/"],
+        ["Ayuntamiento de Firgas", "http://www.ciudadano.firgas.es/index.php/component/content/article/42-contenidos/participacion-ciudadana/23-participacion-ciudadana"],
+        ["Ayuntamiento de Arucas", "http://participa.arucas.org/"],
+        ["Ayuntamiento de Las Palmas de Gran Canaria", "https://decide.laspalmasgc.es/"],
+        ["Ayuntamiento de Valleseco", "https://sede.valleseco.es/transparencia/participacion/procesos"],
+        ["Ayuntamiento de Teror", "https://teror.es/participacion-ciudadana/"],
+        ["Ayuntamiento de Santa Brígida", "http://www.santabrigida.es/carreteras-caminos-vias-publicas-infraestructuras-contratacion-y-personal/"],
+        ["Ayuntamiento de Artenara", "https://www.artenara.es"],
+        ["Ayuntamiento de Vega de San Mateo", "http://vegadesanmateo.es/"],
+        ["Ayuntamiento de Telde", "http://www.telde.es/opencms/opencms/areas/participacion-ciudadana/presentacion/"],
+        ["Ayuntamiento de Tejeda", "http://tejeda.eu/en/areas/participacion-ciudadana"],
+        ["Ayuntamiento de Valsequillo de Gran Canaria", "https://www.valsequillogc.es/ayto3/contactos/presupuestos-municipales-participacion-ciudadana/"],
+        ["Ayuntamiento de la Aldea de San Nicolás", "https://laaldeasanicolas.es/?s=participacion&lang=es"],
+        ["Ayuntamiento de Ingenio", "http://www.ingenio.es/"],
+        ["Ayuntamiento de Agüimes", "https://aguimes.es/participacion-ciudadana/"],
+        ["Ayuntamiento de Mogán", "https://www.mogan.es/54-participacion-ciudadana"],
+        ["Ayuntamiento de Santa Lucía de Tirajana", "http://www.santaluciagc.com/modules.php?mod=portal&file=ver_gen&id=TkRjek53PT0="],
+        ["Ayuntamiento de San Bartolomé de Tirajana", "https://www.sanbartolome.es/participacion-ciudadana/"]
+      ] %>
+
+      <nav aria-labelledby="ayuntamientos-mapa-titulo" class="margin-top margin-bottom">
+        <h2 id="ayuntamientos-mapa-titulo">Ayuntamientos de Gran Canaria</h2>
+
+        <p>
+          Consulta las páginas web de los ayuntamientos de Gran Canaria
+          a través del siguiente listado.
+        </p>
+        <p>
+          Si prefieres ver su ubicación geográfica, puedes 
+          <%= link_to "consultar el mapa en Google Maps",
+                      "https://www.google.com/maps/d/u/0/viewer?mid=19FYBTqmQN8z7LBEc6Hx92nveKghwlpsH&femb=1&ll=27.888989705515645%2C-15.371645805741682&z=10",
+                      target: "_blank", rel: "noopener noreferrer" %>.
+        </p>
+
+        <ul>
+          <% ayuntamientos_mapa.each do |nombre, url| %>
+            <li>
+              <%= link_to nombre, url, target: "_blank", rel: "noopener noreferrer" %>
+            </li>
+          <% end %>
+        </ul>
+      </nav>
+
+    </div>
+  <% end %>
 
   <% if @cards.any? %>
     <div class="small-12 column">
@@ -33,5 +89,3 @@
   <% end %>
 
 </div>
-
-
