@@ -18,9 +18,9 @@ workflow:
     - if: $CI_COMMIT_BRANCH == "develop"
       variables:
         BUILD_TAG: $CI_COMMIT_SHORT_SHA
-    - if: $CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+$/
+    - if: $CI_COMMIT_BRANCH == "main"
       variables:
-        BUILD_TAG: $CI_COMMIT_TAG
+        BUILD_TAG: $CI_COMMIT_SHORT_SHA
 
 variables:
   DEPLOY_REPO: https://${CD_DEPLOY_USER}:${CD_DEPLOY_TOKEN}@***REMOVED***/k8s/apps/deployments/${CI_PROJECT_NAME}/${CI_PROJECT_NAME}
