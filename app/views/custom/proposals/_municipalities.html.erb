@@ -3,7 +3,8 @@
 <br>
 
 <div class="mapa-interactivo-gc">
-  <svg xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://web.resource.org/cc/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="75 -40 627.74173 500" enable-background="new 75 0 627.74173 413.26299" version="1.0" id="Provincia de Las Palmas" sodipodi:version="0.32" inkscape:version="0.45.1" sodipodi:docname="Municipios_y_zonas_de_Gran_Canaria.svg" sodipodi:docbase="/home/eduardo/descargas" inkscape:output_extension="org.inkscape.output.svg.inkscape">
+  <svg role="img" aria-labelledby="municipalities-map-title"xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://web.resource.org/cc/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="75 -40 627.74173 500" enable-background="new 75 0 627.74173 413.26299" version="1.0" id="Provincia de Las Palmas" sodipodi:version="0.32" inkscape:version="0.45.1" sodipodi:docname="Municipios_y_zonas_de_Gran_Canaria.svg" sodipodi:docbase="/home/eduardo/descargas" inkscape:output_extension="org.inkscape.output.svg.inkscape">
+    <title id="municipalities-map-title">Mapa de municipios de Gran Canaria</title>
     <metadata id="metadata3002">
     <rdf:rdf>
     <cc:work rdf:about="">
@@ -44,7 +45,43 @@
     <path id="Vega de San Mateo" data-link="vega-de-san-mateo" d="M 204.71528,329.78265 L 206.63524,330.02267 L 211.19513,327.14247 L 212.3951,328.58257 L 213.11509,330.74272 L 214.31506,331.46277 L 215.99502,333.86293 L 214.79505,334.823 L 211.19513,336.02308 L 208.79519,337.94321 L 208.55519,342.50353 L 207.59521,345.62374 L 206.15525,344.18364 L 204.23529,343.94362 L 200.39538,338.66326 L 198.71542,332.90287 L 202.07534,331.70278 L 204.71528,329.78265 z " clip-path="url(#SVG_CP_1)" transform="matrix(4.8419568,0,0,4.8419568,-576.20571,-1463.9583)"><title>Vega de San Mateo</title></path>
     <g id="layer1" inkscape:label="Base" sodipodi:insensitive="true" transform="translate(-750.42935,-6.5416288)"></g>
   </svg>
+  <nav class="municipalities-navigation" aria-labelledby="municipalities-navigation-title">
+  <h3 id="municipalities-navigation-title">
+    Consultar iniciativas por municipio
+  </h3>
 
+  <% municipios = [
+    "Agaete",
+    "Agüimes",
+    "Artenara",
+    "Arucas",
+    "Firgas",
+    "Gáldar",
+    "Ingenio",
+    "Las Palmas de Gran Canaria",
+    "Mogán",
+    "Moya",
+    "San Bartolomé de Tirajana",
+    "San Nicolás de Tolentino",
+    "Santa Brígida",
+    "Santa Lucía de Tirajana",
+    "Santa María de Guía de Gran Canaria",
+    "Tejeda",
+    "Telde",
+    "Teror",
+    "Valleseco",
+    "Valsequillo de Gran Canaria",
+    "Vega de San Mateo"
+  ] %>
+
+  <ul class="municipalities-list">
+    <% municipios.each do |municipio| %>
+      <li>
+        <%= link_to municipio, proposals_path(search: municipio) %>
+      </li>
+    <% end %>
+  </ul>
+</nav>
 </div>
 
 <script type="text/javascript">

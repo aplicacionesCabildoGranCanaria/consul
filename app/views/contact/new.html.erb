@@ -2,30 +2,71 @@
 <div class="help-header">
   <div class="row">
     <div class="small-12 column">
-      <span class="icon icon-letter"></span>
-      <h1 class="inline-block"><%= t("layouts.footer.contact_us") %></h1>
+      <span class="icon icon-letter" aria-hidden="true"></span>
+      <h1 class="inline-block">
+        <%= t("layouts.footer.contact_us") %>
+      </h1>
     </div>
   </div>
 
   <div class="row">
+    <% errors = @contact_errors || {} %>
+
     <%= form_with url: contact_path, method: :post, local: true do |form| %>
-        <%= form.invisible_captcha :spam_bot %>
+      <%= form.invisible_captcha :spam_bot %>
 
-        <div class="small-12 column">
-        <%= form.email_field :email, required: true, label: t("contact.form.email") %>
-        </div>
+      <div class="small-12 column">
+        <%= label_tag :email, t("contact.form.email") %>
 
-        <div class="small-12 column">
-        <%= form.text_field :subject, required: true, label: t("contact.form.subject") %>
-        </div>
+        <%= email_field_tag :email, @email,
+                            required: true,
+                            "aria-invalid": errors.key?(:email),
+                            "aria-describedby": ("contact-email-error" if errors[:email]) %>
 
-        <div class="small-12 column">
-        <%= form.text_area :summary, required: true, label: t("contact.form.description"), rows: 4, maxlength: 200, class: "html-area" %>
-        </div>
+        <% if errors[:email] %>
+          <p id="contact-email-error" class="form-error is-visible">
+            <%= errors[:email] %>
+          </p>
+        <% end %>
+      </div>
 
-        <div class="small-12 medium-6 small-centered">
-        <%= form.submit t("contact.form.submit"), class: 'success button expanded large' %>
-        </div>
+      <div class="small-12 column">
+        <%= label_tag :subject, t("contact.form.subject") %>
+
+        <%= text_field_tag :subject, @subject,
+                           required: true,
+                           "aria-invalid": errors.key?(:subject),
+                           "aria-describedby": ("contact-subject-error" if errors[:subject]) %>
+
+        <% if errors[:subject] %>
+          <p id="contact-subject-error" class="form-error is-visible">
+            <%= errors[:subject] %>
+          </p>
+        <% end %>
+      </div>
+
+      <div class="small-12 column">
+        <%= label_tag :summary, t("contact.form.description") %>
+
+        <%= text_area_tag :summary, @summary,
+                          id: "summary",
+                          required: true,
+                          rows: 4,
+                          maxlength: 200,
+                          "aria-invalid": errors.key?(:summary),
+                          "aria-describedby": ("contact-summary-error" if errors[:summary]) %>
+
+        <% if errors[:summary] %>
+          <p id="contact-summary-error" class="form-error is-visible">
+            <%= errors[:summary] %>
+          </p>
+        <% end %>
+      </div>
+
+      <div class="small-12 medium-6 small-centered">
+        <%= form.submit t("contact.form.submit"),
+                        class: "success button expanded large" %>
+      </div>
     <% end %>
   </div>
 </div>
