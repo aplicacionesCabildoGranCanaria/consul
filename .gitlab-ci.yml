@@ -118,7 +118,6 @@ deploy:
     - git clone ${DEPLOY_REPO}
     - cd ${DEPLOY_REPO##*/}/${CI_COMMIT_BRANCH}
     - sed -i "s@image\:\ ${CI_REGISTRY_IMAGE}.*@image\:\ ${CI_REGISTRY_IMAGE}:${BUILD_TAG}@" deployment.yaml
-    - sed -i "s@image\:\ ${CI_REGISTRY_IMAGE}.*@image\:\ ${CI_REGISTRY_IMAGE}:${BUILD_TAG}@" deployment-jobs.yaml
     - git commit -am "deploy:${BUILD_TAG}"
     - git push
   rules:
