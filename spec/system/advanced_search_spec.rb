@@ -156,9 +156,8 @@ describe "Advanced search", :consul do
 
       click_button "Advanced search"
       select "Customized", from: "js-advanced-search-date-min"
-      fill_in "advanced_search_date_min", with: 7.days.ago.strftime("%d/%m/%Y")
-      fill_in "advanced_search_date_max", with: 1.day.ago.strftime("%d/%m/%Y")
-      find_field("With the text").click
+      fill_in "From (DD/MM/YYYY)", with: 7.days.ago
+      fill_in "To (DD/MM/YYYY)", with: 1.day.ago
       click_button "Filter"
 
       within("#debates") do
@@ -246,19 +245,16 @@ describe "Advanced search", :consul do
       click_button "Advanced search"
 
       select "Customized", from: "js-advanced-search-date-min"
-      fill_in "advanced_search_date_min", with: 7.days.ago.strftime("%d/%m/%Y")
-      fill_in "advanced_search_date_max", with: 1.day.ago.strftime("%d/%m/%Y")
-      find_field("With the text").click
+      fill_in "From (DD/MM/YYYY)", with: 7.days.ago
+      fill_in "To (DD/MM/YYYY)", with: 1.day.ago
       click_button "Filter"
 
       expect(page).to have_content("citizen proposals cannot be found")
 
       within ".advanced-search-form" do
         expect(page).to have_select "advanced_search[date_min]", selected: "Customized"
-        expect(page).to have_css "input[name='advanced_search[date_min]']" \
-                                 "[value*='#{7.days.ago.strftime("%d/%m/%Y")}']"
-        expect(page).to have_css "input[name='advanced_search[date_max]']" \
-                                 "[value*='#{1.day.ago.strftime("%d/%m/%Y")}']"
+        expect(page).to have_field "From (DD/MM/YYYY)", with: 7.days.ago.to_date
+        expect(page).to have_field "To (DD/MM/YYYY)", with: 1.day.ago.to_date
       end
     end
   end
