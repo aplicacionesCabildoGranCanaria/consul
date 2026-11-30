@@ -40,40 +40,23 @@ build:
       alias: docker
       variables:
         HEALTHCHECK_TCP_PORT: 2375
-      command: ["--tls=false"]
-
+      command:  ["--tls=false"]
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
-
   script:
-    - |
-      set -e
-
-      echo "=== ESPACIO INICIAL ==="
-      df -h
-      docker system df
-
-      echo "=== CONSTRUYENDO CONSUL ==="
-      DOCKER_BUILDKIT=1 docker build \
-        --tag "${CI_REGISTRY_IMAGE}:${BUILD_TAG}" \
-        .
-
-      echo "=== ESPACIO TRAS COMPILAR ==="
-      df -h
-      docker system df
-
-      echo "=== PUBLICANDO IMAGEN ==="
-      docker push "${CI_REGISTRY_IMAGE}:${BUILD_TAG}"
-
-      if [ "$CI_COMMIT_BRANCH" = "develop" ] || [ "$CI_COMMIT_BRANCH" = "main" ]; then
-        docker tag "${CI_REGISTRY_IMAGE}:${BUILD_TAG}" "${CI_REGISTRY_IMAGE}:latest"
-        docker push "${CI_REGISTRY_IMAGE}:latest"
-      fi
-
+    - docker pull ${CI_REGISTRY_IMAGE}:latest || true
+    - DOCKER_BUILDKIT=1 docker build .
+      --build-arg BUILDKIT_INLINE_CACHE=1
+      --cache-from ${CI_REGISTRY_IMAGE}:latest
+      --tag ${CI_REGISTRY_IMAGE}:${BUILD_TAG}
+      --tag ${CI_REGISTRY_IMAGE}:latest
+    - docker push ${CI_REGISTRY_IMAGE}:${BUILD_TAG}
+    - docker push ${CI_REGISTRY_IMAGE}:latest
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
     - when: on_success
+
 .test_template:
   stage: test
   image:
