@@ -50,8 +50,20 @@ class Tenant < ApplicationRecord
   end
 
   def self.allowed_domains
-    dev_domains = %w[participa.grancanaria.com participapre.nublo.grancanaria.com  localhost lvh.me example.com]
-    dev_domains + [default_host]
+    custom_domains = %w[
+      participa.grancanaria.com
+      participapre.nublo.grancanaria.com
+      participanewpre.nublo.grancanaria.com
+      participanew.grancanaria.com
+    ]
+
+    domains = [default_host, *custom_domains]
+    domains.concat(dev_domains) if Rails.env.local?
+    domains.compact.uniq
+  end
+
+  def self.dev_domains
+    %w[localhost lvh.me example.com]
   end
 
   def self.excluded_subdomains
