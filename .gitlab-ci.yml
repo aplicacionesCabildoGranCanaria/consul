@@ -44,6 +44,13 @@ build:
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
   script:
+    - echo "=== DISCO DEL JOB ==="
+    - df -h
+    - echo "=== DISCO DEL DOCKER-IN-DOCKER ==="
+    - docker run --rm alpine df -h /
+    - echo "=== ESPACIO UTILIZADO POR DOCKER ==="
+    - docker system df -v
+
     - docker pull ${CI_REGISTRY_IMAGE}:latest || true
     - DOCKER_BUILDKIT=1 docker build .
       --build-arg BUILDKIT_INLINE_CACHE=1
