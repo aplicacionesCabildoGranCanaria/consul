@@ -210,7 +210,6 @@ GEM
     devise-security (0.18.0)
       devise (>= 4.3.0)
     diff-lcs (1.6.2)
-    docile (1.4.0)
     dotenv (3.2.0)
     dotenv-rails (3.2.0)
       dotenv (= 3.2.0)
@@ -988,7 +987,7 @@ DEPENDENCIES
   wkhtmltopdf-binary (~> 0.12.6)
 
 RUBY VERSION
-   ruby 3.4.11p137
+   ruby 3.4.13p195
 
 BUNDLED WITH
    2.6.9
