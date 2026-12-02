@@ -23,7 +23,7 @@ workflow:
         BUILD_TAG: $CI_COMMIT_SHORT_SHA
 
 variables:
-  DEPLOY_REPO: https://${CD_DEPLOY_USER}:${CD_DEPLOY_TOKEN}@***REMOVED***/k8s/apps/deployments/${CI_PROJECT_NAME}/${CI_PROJECT_NAME}
+  DEPLOY_REPO: https://${CD_DEPLOY_USER}:${CD_DEPLOY_TOKEN}@${CI_SERVER_HOST}/k8s/apps/deployments/${CI_PROJECT_NAME}/${CI_PROJECT_NAME}
   DOCKER_VERSION: 24
   DOCKER_TLS_CERTDIR: ""
 
@@ -101,7 +101,7 @@ update_knapsack_report:
   script:
     - KNAPSACK_GENERATE_REPORT=true bundle exec rspec spec
     - git config user.name "GitLab CI Bot"
-    - git config user.email "ci-bot@***REMOVED***"
+    - git config user.email "ci-bot@${CI_SERVER_HOST}"
     - git add knapsack_rspec_report.json
     - 'git commit -m "chore: update knapsack_rspec_report.json" || exit 0'
     - git push https://oauth2:${CI_BOT_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git HEAD:${CI_DEFAULT_BRANCH}
