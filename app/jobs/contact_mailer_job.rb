@@ -15,7 +15,7 @@ class ContactMailerJob < ApplicationJob
   end
 
   def perform(email, subject, body, locale = I18n.default_locale)
-    Rails.logger.info "[ContactMailerJob] Enviando email a #{email}..."
+    Rails.logger.info "[ContactMailerJob] Iniciando envio de correo"
     ContactMailer.send_email(email, subject, body, locale).deliver_now
   end
 end
