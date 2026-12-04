@@ -9,7 +9,10 @@ tag ""
 
 pidfile "#{rails_root}/tmp/pids/puma.pid"
 state_path "#{rails_root}/tmp/pids/puma.state"
-stdout_redirect "#{rails_root}/log/puma_access.log", "#{rails_root}/log/puma_error.log", true
+
+unless ENV["PUMA_STDOUT_REDIRECT"] == "false"
+  stdout_redirect "#{rails_root}/log/puma_access.log", "#{rails_root}/log/puma_error.log", true
+end
 
 bind "unix://#{rails_root}/tmp/sockets/puma.sock"
 
